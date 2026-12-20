@@ -4,22 +4,22 @@ import "./App.css";
 function App(){
 
   const[task,setTask] = useState("");
-  const [tasks,setTasks] = useState([]);
+  const [tasks,setTasks] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("tasks") || "[]");
+      return Array.isArray(saved) ? saved.filter(t => t && typeof t.text === "string" && typeof t.completed === "boolean") : [];
+    } catch { return []; }
+  });
   const [filter,setFilter] = useState("all");
   const completedTasks = tasks.filter(task=>task.completed).length;
   const [editingId,setEdingId] = useState(null);
   const [editText,setEditText] = useState("");
 
-  useEffect(()=>{
-    const savedTasks = localStorage.getItem("tasks");
-    if(savedTasks){
-      setTasks(JSON.parse(savedTasks));
-    }
-  },[]);
+
   
 
   useEffect(()=>{
-    localStorage.setItem("tasks",JSON.stringify(tasks));
+    try { localStorage.setItem("tasks", JSON.stringify(tasks)); } catch (error) { console.warn("Unable to save tasks", error); }
   },[tasks]);
 
   function addTask(){
@@ -28,7 +28,7 @@ function App(){
 
     const newTask = {
       id:Date.now(),
-      text:task,
+      text:task.trim(),
       completed:false
     };
 
@@ -67,9 +67,10 @@ function App(){
   }
 
   function saveEdit(id){
+    if (!editText.trim()) return;
 
     setTasks(tasks.map(task=>task.id===id?
-      {...task,text:editText} : task
+      {...task,text:editText.trim()} : task
     ));
 
     setEdingId(null);
@@ -87,7 +88,7 @@ function App(){
     <div className="container">
       <h1>Task Manager</h1>
 
-      <p>Completed:{completedTasks} / {tasks.lenght}</p>      
+      <p>Completed:{completedTasks} / {tasks.length}</p>      
 
       <input type="text" value={task} placeholder="Enter a task" onChange={(e)=>setTask(e.target.value)}
       onKeyDown={(e)=>{
