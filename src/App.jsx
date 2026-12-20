@@ -7,7 +7,12 @@ function App(){
   const [tasks,setTasks] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("tasks") || "[]");
-      return Array.isArray(saved) ? saved.filter(t => t && typeof t.text === "string" && typeof t.completed === "boolean") : [];
+      if (!Array.isArray(saved)) return [];
+      const seen = new Set();
+      return saved.slice(0, 1000).filter(t => {
+        if (!t || !((typeof t.id === "string" && t.id.length <= 128 && t.id.length > 0) || Number.isSafeInteger(t.id)) || seen.has(t.id) || typeof t.text !== "string" || !t.text.trim() || t.text.length > 500 || typeof t.completed !== "boolean") return false;
+        seen.add(t.id); return true;
+      }).map(({id,text,completed}) => ({id,text,completed}));
     } catch { return []; }
   });
   const [filter,setFilter] = useState("all");
@@ -24,10 +29,10 @@ function App(){
 
   function addTask(){
 
-    if(!task.trim()) return;
+    if(!task.trim() || task.trim().length > 500 || tasks.length >= 1000) return;
 
     const newTask = {
-      id:Date.now(),
+      id:crypto.randomUUID(),
       text:task.trim(),
       completed:false
     };
@@ -67,7 +72,7 @@ function App(){
   }
 
   function saveEdit(id){
-    if (!editText.trim()) return;
+    if (!editText.trim() || editText.trim().length > 500) return;
 
     setTasks(tasks.map(task=>task.id===id?
       {...task,text:editText.trim()} : task
@@ -90,12 +95,13 @@ function App(){
 
       <p>Completed:{completedTasks} / {tasks.length}</p>      
 
-      <input type="text" value={task} placeholder="Enter a task" onChange={(e)=>setTask(e.target.value)}
+      <input type="text" maxLength={500} value={task} placeholder="Enter a task" onChange={(e)=>setTask(e.target.value)}
       onKeyDown={(e)=>{
         if(e.key==="Enter") addTask();
       }} />
 
-      <button onClick={addTask}>Add</button>
+      <button onClick={addTask} disabled={tasks.length >= 1000}>Add</button>
+      {tasks.length >= 1000 && <p>Task limit reached. Delete a task to add another.</p>}
 
       <div>
 
@@ -120,7 +126,7 @@ function App(){
             {
               editingId === item.id?(
                 <div>
-                  <input value={editText} onChange={(e)=>setEditText(e.target.value)} />
+                  <input maxLength={500} value={editText} onChange={(e)=>setEditText(e.target.value)} />
 
                   <button onClick={()=>saveEdit(item.id)}>Save</button>
                 </div>
