@@ -1,16 +1,42 @@
-# React + Vite
+# Task Manager
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Architecture and system flow
 
-Currently, two official plugins are available:
+```mermaid
+flowchart LR
+N0["Input"] --> N1["React task state"] --> N2["Filtered task list"] --> N3["localStorage"]
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Actual selected folder structure
 
-## React Compiler
+```text
+task-manager/
+src/{App.jsx,App.css,TaskItem.jsx,TaskList.jsx,assets/,index.css,main.jsx}
+public/
+index.html
+package.json
+package-lock.json
+vite.config.js
+eslint.config.js
+.gitignore
+README.md
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Braces group actual siblings; unexpanded directories and ancillary paths are omitted.
 
-## Expanding the ESLint configuration
+## Engineering audit
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+React 19/Vite 8; add/edit/delete/toggle/filter and clear completed. Task fields id,text,completed. Counter typo tasks.lenght; empty edits allowed; storage parsing unguarded; timestamp IDs and keyboard accessibility need review.
+
+## Local installation and verification
+
+Use a compatible maintained Node.js runtime.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+npm.cmd run lint
+npm.cmd run build
+```
+
+Local UI: http://localhost:5173. No verified public URL. Capture genuine screenshots and test primary workflows before release. Source review only; no runtime tests or application code changes.
